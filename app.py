@@ -211,7 +211,7 @@ def split_audio():
         output_dir = os.path.join("downloads", "separated")
         os.makedirs(output_dir, exist_ok=True)
         
-        command = ["py", "-m", "demucs", "-n", "htdemucs", "-o", output_dir, mp3_filename]
+        command = ["demucs", "-n", "htdemucs", "-o", output_dir, mp3_filename]
         subprocess.run(command, check=True)
 
         src_folder = os.path.join(output_dir, "htdemucs", "temp_track")
