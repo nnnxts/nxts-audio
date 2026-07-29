@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NXTS - MP3 Converter & Stems AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'VT323', monospace;
+            font-size: 21px;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            background: url("{{ url_for('static', filename='background.png') }}") no-repeat center center fixed;
+            background-size: cover;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .arcade-container {
+            width: 100%;
+            max-width: 1250px; /* Élargi ici */
+            background: rgba(8, 12, 30, 0.94);
+            border: 4px solid #00d2ff;
+            box-shadow: 10px 10px 0px #000;
+            padding: 30px; /* Aéré ici */
+        }
+
+        .arcade-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #ff00ff;
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .arcade-logo {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            color: #ffff00;
+            text-shadow: 2px 2px #ff00ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .arcade-menu {
+            display: flex;
+            gap: 12px;
+        }
+
+        .arcade-menu a {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            color: #ff00ff;
+            text-decoration: none;
+            padding: 6px 10px;
+            border: 2px solid #ff00ff;
+            background: rgba(255, 0, 255, 0.25);
+        }
+
+        .top-section {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .top-section { grid-template-columns: 1fr; }
+        }
+
+        .intro-panel {
+            background: rgba(0, 0, 0, 0.5);
+            border: 3px solid #ff00ff;
+            box-shadow: 4px 4px 0px #000;
+            padding: 20px;
+        }
+
+        .intro-panel h1 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #00ffff;
+            margin-top: 0;
+            text-shadow: 2px 2px #ff00ff;
+        }
+
+        .intro-panel p {
+            color: #ccc;
+            font-size: 18px;
+            margin-bottom: 0;
+        }
+
+        .analysis-box {
+            background: rgba(0, 50, 110, 0.8);
+            border: 3px solid #00ffff;
+            box-shadow: 4px 4px 0px #000;
+            padding: 20px;
+        }
+
+        .analysis-box h2 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 11px;
+            color: #ffff00;
+            text-align: center;
+            margin-top: 0;
+            text-shadow: 2px 2px #000;
+        }
+
+        .analysis-box p {
+            font-size: 15px;
+            text-align: center;
+            margin: 5px 0 15px 0;
+            color: #ddd;
+        }
+
+        .input-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            background: #111;
+            color: #888;
+            border: 2px solid #444;
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .tab-btn.active {
+            background: #ff00ff;
+            color: #fff;
+            border-color: #fff;
+        }
+
+        .tab-pane { display: none; }
+        .tab-pane.active { display: block; }
+
+        .pixel-input {
+            width: 100%;
+            background: #000;
+            border: 3px solid #ff00ff;
+            color: #00ffff;
+            padding: 10px;
+            font-family: 'VT323', monospace;
+            font-size: 18px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        input[type="file"].pixel-input {
+            color: #fff;
+            cursor: pointer;
+            font-size: 15px;
+            padding: 8px;
+        }
+
+        .pixel-btn {
+            width: 100%;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            font-weight: bold;
+            background: #ffff00;
+            color: #000;
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #ff00ff;
+            padding: 14px;
+            cursor: pointer;
+            text-align: center;
+            transition: transform 0.1s;
+        }
+
+        .pixel-btn:hover {
+            background: #ffee00;
+            transform: translate(-1px, -1px);
+            box-shadow: 5px 5px 0px #ff00ff;
+        }
+
+        .pixel-btn.pink {
+            background: #ff00ff;
+            box-shadow: 4px 4px 0px #00ffff;
+            color: #fff;
+        }
+
+        .pixel-btn.green {
+            background: #00ff66;
+            box-shadow: 4px 4px 0px #000;
+            color: #000;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 850px) {
+            .results-grid { grid-template-columns: 1fr; }
+        }
+
+        .result-panel {
+            background: rgba(40, 0, 70, 0.88);
+            border: 3px solid #ff00ff;
+            box-shadow: 4px 4px 0px #000;
+            padding: 20px;
+        }
+
+        .result-panel h3 {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 10px;
+            color: #00ffff;
+            margin-top: 0;
+            border-bottom: 2px solid #ff00ff;
+            padding-bottom: 10px;
+        }
+
+        .cover-box {
+            width: 120px;
+            height: 120px;
+            background: #111;
+            border: 2px solid #ffff00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            color: #777;
+            margin-bottom: 12px;
+            text-align: center;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .player-bar {
+            background: #000;
+            border: 2px solid #00ffff;
+            padding: 8px 12px;
+            margin: 12px 0;
+        }
+
+        .player-bar audio {
+            width: 100%;
+            height: 32px;
+            outline: none;
+        }
+
+        .stem-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #00d2ff;
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            font-size: 18px;
+        }
+
+        .stem-row a {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            background: #ffff00;
+            color: #000;
+            padding: 6px 10px;
+            text-decoration: none;
+            border: 2px solid #000;
+        }
+
+        .stem-row a:hover {
+            background: #ff00ff;
+            color: #fff;
+        }
+
+        .hidden { display: none; }
+
+        footer {
+            margin-top: 25px;
+            text-align: center;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 6px;
+            color: #888;
+            border-top: 2px solid #222;
+            padding-top: 15px;
+            line-height: 1.8;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="arcade-container">
+        <nav class="arcade-nav">
+            <div class="arcade-logo">NXTS AUDIO <span>⭐</span></div>
+            <div class="arcade-menu">
+                <a href="#" class="active">HOME</a>
+            </div>
+        </nav>
+
+        <div class="top-section">
+            <div class="intro-panel">
+                <h1>THE ULTIMATE MP3 CONVERTER & STEMS EXTRACTOR</h1>
+                <p>Convert any track to high-quality MP3 or extract vocals, drums, and bass instantly using advanced AI processing.</p>
+            </div>
+
+            <div class="analysis-box">
+                <h2>ANALYZE A TRACK</h2>
+                <p>Paste a YouTube, SoundCloud, Spotify, or Deezer link</p>
+                
+                <div class="input-tabs">
+                    <button class="tab-btn active" onclick="switchTab('url')">URL LINK</button>
+                    <button class="tab-btn" onclick="switchTab('upload')">UPLOAD FILE</button>
+                </div>
+
+                <div id="tab-url" class="tab-pane active">
+                    <input type="text" id="url-input" class="pixel-input" placeholder="Paste link (YouTube, SoundCloud...)" oninput="resetInterface()">
+                    <button class="pixel-btn" onclick="analyzeUrl()">⚡ ANALYZE THE TRACK</button>
+                </div>
+
+                <div id="tab-upload" class="tab-pane">
+                    <input type="file" id="file-input" class="pixel-input" accept="audio/*" onchange="resetInterface()">
+                    <button class="pixel-btn green" onclick="uploadAndSplit()">⚡ EXTRACT STEMS FROM FILE</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="results-section" class="results-grid hidden">
+            <div class="result-panel">
+                <h3 id="result-title">RESULT: TRACK</h3>
+                <div id="track-info" style="font-size: 15px; color: #00ffff; margin-bottom: 10px;"></div>
+                <div class="cover-box" id="cover-preview">NO COVER</div>
+                
+                <div class="player-bar">
+                    <audio id="audio-player" controls></audio>
+                </div>
+
+                <button class="pixel-btn" style="margin-bottom: 8px;" onclick="downloadAudio()">DOWNLOAD MP3 (320KBPS)</button>
+                <button class="pixel-btn pink" onclick="downloadCover()">DOWNLOAD COVER (JPG)</button>
+            </div>
+
+            <div class="result-panel">
+                <h3>DOWNLOAD SEPARATED STEMS</h3>
+                <div id="split-results">
+                    <button class="pixel-btn green" style="margin-top: 15px;" onclick="splitTracks()">🚀 START STEMS EXTRACTION</button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            NXTS • 2026 • ONLY FOR ARTISTS WITH CONTENT RIGHTS. WE TAKE NO LEGAL LIABILITY.
+        </footer>
+    </div>
+
+    <script>
+        let currentUrl = "";
+        let isUploadMode = false;
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(pane => pane.classList.remove('active'));
+
+            if (tab === 'url') {
+                document.querySelector('.input-tabs button:nth-child(1)').classList.add('active');
+                document.getElementById('tab-url').classList.add('active');
+                isUploadMode = false;
+            } else {
+                document.querySelector('.input-tabs button:nth-child(2)').classList.add('active');
+                document.getElementById('tab-upload').classList.add('active');
+                isUploadMode = true;
+            }
+            resetInterface();
+        }
+
+        async function analyzeUrl() {
+            const url = document.getElementById('url-input').value;
+            if (!url) {
+                alert("Please enter a valid link.");
+                return;
+            }
+
+            currentUrl = url;
+            isUploadMode = false;
+            document.getElementById('results-section').classList.remove('hidden');
+            document.getElementById('result-title').innerText = "RESULT: LOADING...";
+            document.getElementById('track-info').innerText = "Analyzing stream...";
+            document.getElementById('cover-preview').style.backgroundImage = "none";
+            document.getElementById('cover-preview').innerText = "LOADING...";
+            document.getElementById('audio-player').src = "";
+            document.getElementById('split-results').innerHTML = `<button class="pixel-btn green" style="margin-top: 15px;" onclick="splitTracks()">🚀 START STEMS EXTRACTION</button>`;
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    document.getElementById('result-title').innerText = `RESULT: ${data.title}`;
+                    document.getElementById('track-info').innerText = `Bitrate: ${data.bitrate || '320000 bps'} | Date: ${data.release_date || 'N/A'} | Codec: ${data.codec || 'mp3'}`;
+                    
+                    if (data.cover_url) {
+                        const coverBox = document.getElementById('cover-preview');
+                        coverBox.style.backgroundImage = `url('${data.cover_url}')`;
+                        coverBox.innerText = "";
+                    } else {
+                        document.getElementById('cover-preview').innerText = "NO COVER";
+                    }
+
+                    if (data.stream_url) {
+                        const player = document.getElementById('audio-player');
+                        player.src = data.stream_url;
+                        player.load();
+                    }
+                } else {
+                    alert("Error: " + data.error);
+                }
+            } catch (err) {
+                alert("Network error during analysis.");
+            }
+        }
+
+        async function uploadAndSplit() {
+            const fileInput = document.getElementById('file-input');
+            if (fileInput.files.length === 0) {
+                alert("Please select an audio file first.");
+                return;
+            }
+
+            isUploadMode = true;
+            const file = fileInput.files[0];
+            document.getElementById('results-section').classList.remove('hidden');
+            document.getElementById('result-title').innerText = `RESULT: ${file.name}`;
+            document.getElementById('track-info').innerText = "Local Uploaded Audio File";
+            
+            const coverBox = document.getElementById('cover-preview');
+            coverBox.style.backgroundImage = "none";
+            coverBox.innerText = "LOCAL FILE";
+
+            const localAudioUrl = URL.createObjectURL(file);
+            const player = document.getElementById('audio-player');
+            player.src = localAudioUrl;
+            player.load();
+
+            const splitDiv = document.getElementById('split-results');
+            splitDiv.innerHTML = "<p style='color: #ffff00; font-size: 17px; text-align: center;'>UPLOADING & STEMS EXTRACTION... (30s - 2m)</p>";
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/upload-split', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                handleSplitResponse(data, splitDiv);
+            } catch (err) {
+                splitDiv.innerHTML = "Network error during upload/extraction.";
+            }
+        }
+
+        function downloadAudio() {
+            if (isUploadMode || !currentUrl) return;
+            fetch('/api/download-audio', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: currentUrl })
+            }).then(response => {
+                if (response.ok) return response.blob();
+                throw new Error("Download error");
+            }).then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "track.mp3";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }).catch(err => alert(err));
+        }
+
+        function downloadCover() {
+            if (isUploadMode || !currentUrl) return;
+            fetch('/api/download-cover', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: currentUrl })
+            }).then(response => {
+                if (response.ok) return response.blob();
+                throw new Error("Cover not found");
+            }).then(blob => {
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = "cover.jpg";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            }).catch(err => alert(err));
+        }
+
+        async function splitTracks() {
+            if (isUploadMode) return;
+            const splitDiv = document.getElementById('split-results');
+            splitDiv.innerHTML = "<p style='color: #ffff00; font-size: 17px; text-align: center;'>STEMS EXTRACTION IN PROGRESS... (30s - 2m)</p>";
+
+            try {
+                const response = await fetch('/api/split-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: currentUrl })
+                });
+
+                const data = await response.json();
+                handleSplitResponse(data, splitDiv);
+            } catch (err) {
+                splitDiv.innerHTML = "Network error during extraction.";
+            }
+        }
+
+        function handleSplitResponse(data, splitDiv) {
+            if (data.success) {
+                splitDiv.innerHTML = `
+                    <div class="stem-row"><span>Vocals</span> <a href="${data.pistes.vocals}" download>.WAV</a></div>
+                    <div class="stem-row"><span>Drums</span> <a href="${data.pistes.drums}" download>.WAV</a></div>
+                    <div class="stem-row"><span>Bass</span> <a href="${data.pistes.bass}" download>.WAV</a></div>
+                    <div class="stem-row"><span>Other</span> <a href="${data.pistes.other}" download>.WAV</a></div>
+                `;
+            } else {
+                splitDiv.innerHTML = "Error: " + data.error;
+            }
+        }
+
+        function resetInterface() {
+            document.getElementById('results-section').classList.add('hidden');
+            currentUrl = "";
+        }
+    </script>
+</body>
+</html>
